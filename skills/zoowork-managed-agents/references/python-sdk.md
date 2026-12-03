@@ -219,7 +219,7 @@ return `202` and `signaled: true` while the row remains pending until the run co
 calls return `200` with `signaled: false`. This lifecycle was verified with the published Python
 SDK in production on 2026-10-03.
 
-## Agent configuration, MCP, and channels
+## Agent configuration, MCP, and deprecated channels
 
 Agent resource dictionaries accept `userTimezone`, `model`, `persona`, `skills`,
 `include_global_skills`, `labels`, `tool_policy`, `mcp`,
@@ -244,7 +244,9 @@ Vault (beta, 0.10.0+) attached in `create_session`: the user's own Vault, or one
 Session shares for a key your application owns. See `build/vault.md`. Do not use a `credential`
 slug: a Project key has no endpoint to store the secret behind it.
 
-Project keys cannot administer root Environments. They can bind Channels with
+Project keys cannot administer root Environments. Channels are deprecated: for a new chat
+platform integration, connect the platform's bot to the application and create Sessions from its
+backend (`build/sessions.md#chat-platforms`). In existing code, Channels are bound with
 `start_channel_setup` / `wait_for_channel_setup` (`feishu`, `wecom`, `weixin`) or `add_channel`
 (app credentials); each Agent has one connection per platform, so omit `account` or pass
 `"default"`. Pass `timeout=setup["expires_in"]` to `wait_for_channel_setup`, whose default is 600

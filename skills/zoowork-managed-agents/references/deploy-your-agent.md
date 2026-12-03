@@ -328,6 +328,9 @@ authenticate your application's end users. Keep it out of browser/mobile bundles
 The shape is `browser -> your backend -> ZooWork`, where your backend holds `ZOOWORK_API_KEY`,
 authenticates your user, and looks up the sessions it created for them. One agent, one session per
 conversation, is the normal design: the agent is the product, the session is the thread.
+A WeCom, Feishu or Slack bot takes the browser's place in the same shape: your backend receives
+the platform's message, identifies the sender, and replies through the platform's API (see
+`build/sessions.md#chat-platforms`). Do not use the deprecated channels for this.
 
 ```ts
 // POST /api/conversations - your route, your auth

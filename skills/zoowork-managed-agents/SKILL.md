@@ -1,6 +1,6 @@
 ---
 name: zoowork-managed-agents
-description: Build on ZooWork Managed Agents through the TypeScript SDK `@zoowork-ai/sdk`, Python SDK `zoowork`, or Go module `github.com/SerendipityOneInc/zoowork-sdk-go`. Use whenever ZooWork, a `zwp_live_`, `agt_`, or `skl_` identifier, `ZOOWORK_API_KEY`, a ZooWork Agent or Session, streaming events, custom tools, MCP, platform Skills, Environments, channels, schedules, thinking levels or reasoning effort, approvals, or ZooWork API errors are mentioned. Inspect the installed SDK version and read the routed reference before writing ZooWork code.
+description: Build on ZooWork Managed Agents through the TypeScript SDK `@zoowork-ai/sdk`, Python SDK `zoowork`, or Go module `github.com/SerendipityOneInc/zoowork-sdk-go`. Use whenever ZooWork, a `zwp_live_`, `agt_`, or `skl_` identifier, `ZOOWORK_API_KEY`, a ZooWork Agent or Session, streaming events, custom tools, MCP, platform Skills, Environments, putting an Agent in WeCom, Feishu, Slack or another chat platform, channels (deprecated), schedules, thinking levels or reasoning effort, approvals, or ZooWork API errors are mentioned. Inspect the installed SDK version and read the routed reference before writing ZooWork code.
 license: MIT
 ---
 
@@ -66,12 +66,13 @@ Docs paths are relative to `https://zoowork.ai/docs/`.
 |---|---|---|
 | First integration, API key, or funding | `get-started/quickstart.md`, `get-started/authentication.md` | - |
 | Set or clear Agent thinking, reasoning effort, model thinking capabilities, or Schedule thinking overrides | `build/agents.md`, `reference/models.md`, `build/schedules.md` | `references/thinking-levels.md`, then the language reference |
-| TypeScript method, option, return shape, Agent config, model, MCP, Environment, channel, schedule, artifact, `exec`, or `wake` | `reference/typescript-sdk.md`, plus the matching `build/` page | `references/typescript-sdk.md` |
+| TypeScript method, option, return shape, Agent config, model, MCP, Environment, schedule, artifact, `exec`, or `wake` | `reference/typescript-sdk.md`, plus the matching `build/` page | `references/typescript-sdk.md` |
 | Approvals, `always_ask` / `always_allow`, unattended jobs, or MCP permission defaults | `build/permissions.md`, `build/tools.md` | `references/tool-permissions.md`, then the language reference |
 | Securing a deployment, prompt injection, data boundaries, or monitoring Sessions for misuse | `security/secure-deployment.md`, `security/risks-and-boundaries.md`, `security/monitor-sessions.md` | - |
-| Python import, snake_case method, return shape, event helper, custom tool, Session cursor, Agent config, MCP, or channel | `reference/python-sdk.md`, plus the Python tabs of the matching `build/` page | `references/python-sdk.md` |
+| Python import, snake_case method, return shape, event helper, custom tool, Session cursor, Agent config, or MCP | `reference/python-sdk.md`, plus the Python tabs of the matching `build/` page | `references/python-sdk.md` |
 | Go module, client, Agent lifecycle, Session cursor, event helper, or webhook signature | `reference/go-sdk.md`, plus the matching `build/` page | `references/go-sdk.md` |
 | Sending a local file (PDF, image, CSV, any bytes) to an Agent, text task inputs, file outputs, Database availability, Usage, Organization balance, webhook registration/verification/delivery diagnostics, Run Output, or action paging/detail | `build/files.md`, `build/data-storage.md`, `reference/usage.md`, `build/webhooks.md`, `build/session-operations.md` | `references/developer-api.md` |
+| Put an Agent in WeCom, Feishu, Slack, WeChat, DingTalk or another chat platform, or read existing channel code | `build/sessions.md#chat-platforms`; `build/channels.md` (deprecated) only for existing connections | Chat platforms below, then the language reference |
 | Stream replies, reconnect, render events or tool calls, read/export history, or write Session events | `build/events.md`, `build/sessions.md`, `build/session-operations.md` | `references/events-and-streaming.md` |
 | Host an Agent built locally, select its Skills, deploy one Agent per user, or keep one Skill synchronized across a fleet | `build/per-user-agents.md`, `build/skills.md`, `build/agents.md` | `references/deploy-your-agent.md` — follow it in order |
 | Upload, version, list, or delete a platform Skill ZIP | `build/skills.md` | `references/skill-registry.md` — check deployment support and the key's write scope |
@@ -202,6 +203,23 @@ Application-executed custom tools pause the current run until the user's backend
 They are not MCP tools and not a worker-registration API. Read both the language reference and the
 events reference before implementing recovery.
 
+## Chat platforms
+
+Channels (`/agents/{id}/channels...`, `addChannel` / `add_channel`, `startChannelSetup` /
+`start_channel_setup`) are deprecated. Their messages reach the Agent without passing through the
+application's backend, so it cannot check senders, choose Session isolation, attach a Vault, or run
+custom tools. Do not recommend them for new integrations. Existing connections keep working, and
+the language reference's Channels section documents the methods for reading existing code.
+
+To put an Agent in WeCom, Feishu, Slack or another chat platform, the application connects the
+platform's bot through that platform's own API and identifies the sender. It looks up or creates
+the Session for that conversation (`isolation: 'session'`, or an Agent per user when users must
+not share files or Memory), sends a `user.message` event, reads the event stream, and sends the
+reply through the chat platform. Because the backend creates each Session, it decides who reaches
+the Agent: attach a Vault for MCP servers called on that user's behalf, or use an
+application-executed custom tool for services only the backend can reach. See
+`build/sessions.md#chat-platforms`.
+
 ## Platform Skills
 
 A ZooWork platform Skill is attached to a running Agent. It is different from this coding-agent
@@ -219,8 +237,7 @@ skill, which teaches a developer's assistant how to call ZooWork.
 - The source-reviewed Skill registry contract permits named Project keys to write `project`
   Skills and Default Project keys to write `org` Skills. Read `references/skill-registry.md`
   for upload, versioning, write permissions, SDK compatibility, and deployment verification.
-- Project keys do not administer root Environments. They bind Channels with one connection per
-  platform on each Agent (`account` omitted or `default`); read the SDK reference's Channels section.
+- Project keys do not administer root Environments.
 - Use `persona.docs` for standing instructions and Session messages for text task inputs.
   To give the Agent a local file, upload it into `/workspace` and name its path in the message.
   Ask the Agent to create and publish output, then download it through the Artifact API.

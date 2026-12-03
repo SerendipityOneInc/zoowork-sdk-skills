@@ -250,7 +250,12 @@ continues to take `Record<string, unknown>`. `ModelInfo.thinking` is optionally
 `ThinkingLevel | null`. Exact examples and compatibility rules are in
 [Thinking levels](./thinking-levels.md).
 
-## Channels
+## Channels (deprecated)
+
+Channels are deprecated: do not use them for new integrations. Connect the chat platform's bot to
+the application and create Sessions from its backend instead; see `build/sessions.md#chat-platforms`
+and the Chat platforms section of `SKILL.md`. Existing connections keep working, and the rules
+below describe them for reading or maintaining existing code.
 
 A channel connects a chat account to an Agent; messages to that account start Sessions on the
 Agent, and those Sessions are readable with the same key. Each Agent has one connection per
