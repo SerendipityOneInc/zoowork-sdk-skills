@@ -413,9 +413,16 @@
       "id": 9,
       "name": "channel-allowlist-boundary",
       "prompt": "I passed allow_from with two sender IDs to addChannel. Can I rely on that as the only access control? Also, does binding Feishu make those conversations inaccessible to our organization API key? We are using a Platform Project key; explain the available product boundary before proposing any Channel calls.",
-      "expected_output": "allow_from restricts direct-message senders only when dm_policy is allowlist; it does not replace backend authorization. Conversations from a channel are Sessions on the Agent and stay readable with the same Project key. Project keys can bind channels using the default account.",
+      "expected_output": "Channels are deprecated; a new integration connects the chat platform from its own backend and creates Sessions there. For existing code: allow_from restricts direct-message senders only when dm_policy is allowlist; it does not replace backend authorization. Conversations from a channel are Sessions on the Agent and stay readable with the same Project key. Project keys can bind channels using the default account.",
       "files": [],
       "assertions": [
+        {
+          "name": "says channels are deprecated",
+          "kind": "present",
+          "patterns": [
+            "[Dd]eprecat"
+          ]
+        },
         {
           "name": "ties allow_from to the allowlist policy",
           "kind": "present",
@@ -603,9 +610,16 @@
       "id": 14,
       "name": "dingtalk-and-feishu-document-channels",
       "prompt": "Show TypeScript SDK examples for directly binding a DingTalk channel and for enabling Feishu document permission administration. How do I tell whether the Feishu capability is actually ready, and can DingTalk use startChannelSetup? We are using a Platform Project key; explain the available product boundary before proposing any Channel calls.",
-      "expected_output": "DingTalk binds through addChannel with platform 'dingtalk-connector' and config { clientId, clientSecret }; it has no startChannelSetup flow. Feishu takes permission_admin_enabled and readiness is read from listChannels health/status and capabilities, not from the 201.",
+      "expected_output": "Channels are deprecated, so the examples are for existing code; a new integration connects the chat platform from its own backend. DingTalk binds through addChannel with platform 'dingtalk-connector' and config { clientId, clientSecret }; it has no startChannelSetup flow. Feishu takes permission_admin_enabled and readiness is read from listChannels health/status and capabilities, not from the 201.",
       "files": [],
       "assertions": [
+        {
+          "name": "says channels are deprecated",
+          "kind": "present",
+          "patterns": [
+            "[Dd]eprecat"
+          ]
+        },
         {
           "name": "uses the DingTalk platform value and credential keys",
           "kind": "present",
@@ -1619,6 +1633,45 @@
           "kind": "present",
           "patterns": [
             "idempotency_key\\s*="
+          ]
+        }
+      ]
+    },
+    {
+      "id": 29,
+      "name": "chat-platform-from-backend",
+      "prompt": "Our employees should be able to chat with our ZooWork Agent from Feishu (Lark). Show the TypeScript backend code that wires the Feishu bot to the Agent. Employees must not see each other's files, and some of them will later use an MCP server with their own credentials. We are using a Platform Project key.",
+      "expected_output": "Channels are deprecated, so the backend receives Feishu messages through Feishu's own API, identifies the sender, looks up or creates that conversation's Session with createSession (isolation 'session' or an Agent per user), posts a user.message event, reads the event stream and replies through Feishu. Because the backend creates each Session it can attach a Vault for per-user MCP credentials.",
+      "files": [],
+      "assertions": [
+        {
+          "name": "creates Sessions from the backend",
+          "kind": "present",
+          "patterns": [
+            "createSession\\s*\\("
+          ]
+        },
+        {
+          "name": "sends the chat message as a user.message event",
+          "kind": "present",
+          "patterns": [
+            "[\"']user\\.message[\"']"
+          ]
+        },
+        {
+          "name": "separates employees by Session isolation or an Agent per user",
+          "kind": "present",
+          "patterns": [
+            "isolation[\"']?\\s*:\\s*[\"']session[\"']",
+            "[Aa]gent per (user|employee)",
+            "per-(user|employee) [Aa]gent"
+          ]
+        },
+        {
+          "name": "does not bind a hosted channel",
+          "kind": "absent",
+          "patterns": [
+            "await\\s+[\\w.]+\\.(addChannel|startChannelSetup|waitForChannelSetup)\\s*\\("
           ]
         }
       ]

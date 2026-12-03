@@ -105,11 +105,11 @@ each Session, with `isolation` and an idempotency key; see `build/vault.md`. Two
   server receives the same key from every Session and cannot tell your users apart, so expose
   only tools that every user of the Agent may use.
 
-Only Sessions created with `vault_ids` load a Vault server: chat-channel conversations, Schedules
-and Sessions spawned with `sessions_spawn` do not get it, and a Session with Vault credentials
-refuses per-Session setting changes such as its model (`403 vault.profile_restricted`). Do not use
-`McpServerDeclaration.credential` for a shared key either. It names a slug for one static bearer
-token shared by the whole Agent, but the endpoint that would store the secret behind that slug
+Only Sessions created with `vault_ids` load a Vault server: conversations from deprecated
+channels, Schedules and Sessions spawned with `sessions_spawn` do not get it, and a Session with
+Vault credentials refuses per-Session setting changes such as its model
+(`403 vault.profile_restricted`). Do not use `McpServerDeclaration.credential` for a shared key
+either. It names a slug for one static bearer token shared by the whole Agent, but the endpoint that would store the secret behind that slug
 answers 404 through the gateway. A server that declares both `auth` and `credential` is disabled.
 Runtime context can identify an `actorUid` when available, but it is not a credential or a signed
 assertion.
@@ -166,8 +166,10 @@ per user and keeps the mapping; see `build/vault.md`. A credential that every Se
 in one Vault attached to every Session instead; see the MCP credential paragraph above.
 
 **What is not supported.** Vault credentials for commands in the sandbox, credentials configured on
-an Environment, passing Vault credentials to spawned Sessions or Schedules, and Vault in chat-channel
-conversations. A Vault Session is not isolated from the Agent owner's credentials.
+an Environment, passing Vault credentials to spawned Sessions or Schedules, and Vault in
+conversations from deprecated channels. A chat platform connected through the application's
+backend creates ordinary Sessions, which can take a Vault; see `build/sessions.md#chat-platforms`.
+A Vault Session is not isolated from the Agent owner's credentials.
 
 **What to do instead.** For anything Vault does not cover, keep end-user secrets in your own backend
 and never let them cross into the platform. Make the calls that need them from your own process and pass results in as messages, as
@@ -308,11 +310,11 @@ policy. Keep network access that must be restricted in your own backend or a cus
 |---|---|
 | Session-local model/tools/MCP overrides | Configure the Agent or create a separate Agent. |
 | Root Environment administration | Unavailable to Project keys; methods do not grant permissions. |
-| Several connections of one platform on one Agent | Each Agent has one connection per platform. Use another Agent for a second account. |
+| Several channel connections of one platform on one Agent | Channels are deprecated, and each Agent has one connection per platform. Connect the chat platform from your backend instead, where each conversation is an ordinary Session; see `build/sessions.md#chat-platforms`. |
 | Skill registry publishing | Source-reviewed Project-key support has scope and deployment requirements; see [Skill registry](./skill-registry.md). Do not infer that publishing is unavailable from Environment restrictions. |
 | Schedule cleanup | Stop/delete does not clean schedules; remove schedules before deleting the Agent. |
 | Message attachments | A Session message carries text only. Upload the file into `/workspace` (see `developer-api.md`) and name its path in the message. |
-| Credentials, per user or shared, for sandbox commands, Environments, Schedules or channels | Not covered by Vault. Keep them in your backend and call controlled custom tools. For remote MCP servers in Sessions your backend creates, use Vault (beta). |
+| Credentials, per user or shared, for sandbox commands, Environments, Schedules or deprecated channels | Not covered by Vault. Keep them in your backend and call controlled custom tools. For remote MCP servers in Sessions your backend creates, including chat platform conversations it receives, use Vault (beta). |
 | Key management | Create and manage Project keys in https://platform.zoowork.ai. Secrets are shown once. |
 
 ## When you are unsure
