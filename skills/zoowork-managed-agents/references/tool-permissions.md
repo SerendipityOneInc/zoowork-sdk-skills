@@ -25,10 +25,20 @@ and `always_allow`; do not copy another platform's `auto` value.
 
 An unanswered approval is denied after ten minutes. Without a matching Session grant, each
 matching call requires a decision, including repeated `process` polling and a later
-`artifact_publish` call. A handler that only answers the first request is insufficient.
+`deliver_files` call (`artifact_publish` for links on legacy deployments). Keep the approval
+handler active through the end of the run.
 If a decision cannot be obtained, interrupt the run rather than leaving required review
 unattended. Automatically allowing every request adds no review over `always_allow` and
 makes progress depend on every response arriving in time.
+
+## Control links and attachments
+
+When the deployment exposes `deliver_files`, `artifact_publish` and `attachment_publish` remain
+valid `tool_policy` names. Add `artifact_publish` to `deny` to disallow links. Add
+`attachment_publish` to `deny` to disallow attachments. Denying both hides `deliver_files`.
+With an allowlist, `deliver_files` permits both capabilities subject to any denies, while each
+legacy name allows its own capability. A Session that only allows attachments can still deliver
+files to the Session for authorized reading.
 
 ## Separate approval time from command time
 

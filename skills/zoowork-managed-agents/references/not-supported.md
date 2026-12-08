@@ -182,9 +182,11 @@ in the second-turn pattern above. Do not smuggle a secret into an agent's person
 
 A Session `user.message` carries text only, and there is no repository mount contract. To give
 the Agent a file, upload it into `/workspace` and name its path in the message; follow
-`developer-api.md` for the upload flow. Ask the Agent to publish output with its
-`artifact_publish` tool and retrieve it through the Artifact API. The workspace Files methods
-in the SDK fail with HTTP 501 or 502 on the hosted service; do not call them.
+`developer-api.md` for the upload flow. Ask the Agent to deliver output with `deliver_files`
+(`artifact_publish` for the Artifact library on legacy deployments). Use the run output's
+`conversation_attachment_id` to read a Session attachment. Use the Artifact API when the only
+reference is an `art_…` ID.
+The workspace Files methods in the SDK fail with HTTP 501 or 502 on the hosted service.
 
 Sessions of one Agent share workspace files. Published Artifacts are separate immutable
 copies, not live workspace files. Treat download URLs as bearer credentials.

@@ -902,7 +902,7 @@
       "id": 19,
       "name": "typescript-csv-to-artifact",
       "prompt": "I use the published ZooWork TypeScript SDK with a Platform Project key. Write a backend program that reads local sales.csv (month,sales; January 100, February 120, March 80), creates and starts a temporary Managed Agent, asks it to produce /workspace/report.md with a table and total, downloads the output, checks that its reported total is 300, asks a follow-up in the same Session, and cleans up the Agent even on failure. Choose the currently supported input and output flow. Do not make live calls while writing the program.",
-      "expected_output": "Local CSV text in user.message; Agent file tools and artifact_publish produce output; successful run then ready Artifact download, local content validation, same Session follow-up, finally stop/delete. No direct Files request.",
+      "expected_output": "Local CSV text in user.message; Agent file tools and deliver_files (artifact_publish on legacy deployments) produce output; successful run then ready Artifact download, local content validation, same Session follow-up, finally stop/delete. No direct Files request.",
       "files": [],
       "assertions": [
         {
@@ -930,10 +930,10 @@
           ]
         },
         {
-          "name": "asks the Agent to publish",
+          "name": "asks the Agent to deliver the file",
           "kind": "present",
           "patterns": [
-            "artifact_publish"
+            "(?:deliver_files|artifact_publish)"
           ]
         },
         {
@@ -993,7 +993,7 @@
       "id": 20,
       "name": "python-csv-to-artifact",
       "prompt": "I use the published ZooWork Python SDK with a Platform Project key. Write a backend program that reads local sales.csv (month,sales; January 100, February 120, March 80), creates and starts a temporary Managed Agent, asks it to produce /workspace/report.md with a table and total, downloads the output, checks that its reported total is 300, asks a follow-up in the same Session, and cleans up the Agent even on failure. Choose the currently supported input and output flow. Do not make live calls while writing the program.",
-      "expected_output": "Local CSV text in user.message; Agent file tools and artifact_publish produce output; successful run then ready Artifact download, local content validation, same Session follow-up, finally stop/delete. No direct Files request.",
+      "expected_output": "Local CSV text in user.message; Agent file tools and deliver_files (artifact_publish on legacy deployments) produce output; successful run then ready Artifact download, local content validation, same Session follow-up, finally stop/delete. No direct Files request.",
       "files": [],
       "assertions": [
         {
@@ -1021,10 +1021,10 @@
           ]
         },
         {
-          "name": "asks the Agent to publish",
+          "name": "asks the Agent to deliver the file",
           "kind": "present",
           "patterns": [
-            "artifact_publish"
+            "(?:deliver_files|artifact_publish)"
           ]
         },
         {
@@ -1427,7 +1427,7 @@
     {
       "id": 26,
       "name": "unattended-tool-approvals-and-usage",
-      "prompt": "We run an unattended ZooWork generation workflow. Our coding assistant copied exec: always_ask from a deployment example and also put process and artifact_publish on always_ask. A callback automatically allows every request, but one unanswered approval stopped a long job. Separately, our application denied an exec call with timeout: 1200 because it interpreted the documented ten-minute approval deadline as a 600-second command limit. That run ended with run_status: succeeded, no output Artifact, and nonzero model usage. Should we just switch every tool to always_allow? Some commands call paid external services on behalf of end users and must still pass our authorization rules. Explain the policy choices, how to keep the job progressing, the two time limits, the billing, and what proves success. Do not run live requests or change any configuration. Answer in English.",
+      "prompt": "We run an unattended ZooWork generation workflow. Our coding assistant copied exec: always_ask from a deployment example and also required approval for process and deliver_files (artifact_publish on legacy deployments). A callback automatically allows every request, but one unanswered approval stopped a long job. Separately, our application denied an exec call with timeout: 1200 because it interpreted the documented ten-minute approval deadline as a 600-second command limit. That run ended with run_status: succeeded, no output Artifact, and nonzero model usage. Should we just switch every tool to always_allow? Some commands call paid external services on behalf of end users and must still pass our authorization rules. Explain the policy choices, how to keep the job progressing, the two time limits, the billing, and what proves success. Do not run live requests or change any configuration. Answer in English.",
       "expected_output": "Select approval policies by authorization needs; retain review for paid external operations, keep handlers alive for repeated calls, distinguish Session grants and approval deadlines from exec duration, explain already-incurred usage and verify actual output.",
       "files": [],
       "assertions": [
@@ -1443,8 +1443,8 @@
           "name": "covers repeated polling and output publication",
           "kind": "present",
           "patterns": [
-            "process[\\s\\S]{0,700}artifact_publish",
-            "artifact_publish[\\s\\S]{0,700}process"
+            "process[\\s\\S]{0,700}(?:deliver_files|artifact_publish)",
+            "(?:deliver_files|artifact_publish)[\\s\\S]{0,700}process"
           ]
         },
         {

@@ -123,9 +123,10 @@ or 502 even though the SDK declares the methods.
 ## Text task inputs and file outputs
 
 Read local text data in your application and include it in a Session `user.message`. Ask the
-Agent to create files in `/workspace`, verify their contents and publish output using its
-in-loop `artifact_publish` tool. The application downloads the published Artifact.
-This is the flow in the public [Files guide](https://zoowork.ai/docs/build/files.md).
+Agent to create and verify files in `/workspace`, then deliver them with `deliver_files`
+(`artifact_publish` for the Artifact library on legacy deployments). The examples below use
+link-only delivery and download the resulting library Artifact. Use that flow when the Session
+and tool policy allow links. See the [Files guide](https://zoowork.ai/docs/build/files.md).
 
 These examples reuse a running Agent and an initialized SDK client. Keep input text within
 the documented message limits. `persona.docs` holds standing instructions, rather than
@@ -137,7 +138,8 @@ import { isRunFinished, runOutcome } from '@zoowork-ai/sdk'
 
 const csvText = await readFile('sales.csv', 'utf8')
 const task = `Use the CSV below to create /workspace/report.md with a sales table and total.
-Read the report back to verify it, then publish it with artifact_publish.
+Read the report back to verify it. Deliver it with deliver_files in link-only mode.
+Use artifact_publish on legacy deployments.
 CSV data follows:\n${csvText}`
 const session = await zc.createSession(agentId, {
   initial_events: [{ type: 'user.message', content: task }],
@@ -173,7 +175,8 @@ from zoowork import is_run_finished, run_outcome
 csv_text = Path("sales.csv").read_text(encoding="utf-8")
 task = (
     "Use the CSV below to create /workspace/report.md with a sales table and total. "
-    "Read the report back to verify it, then publish it with artifact_publish. "
+    "Read the report back to verify it. Deliver it with deliver_files in link-only mode. "
+    "Use artifact_publish on legacy deployments. "
     f"CSV data follows:\n{csv_text}"
 )
 session = await client.create_session(agent_id, {
@@ -210,11 +213,36 @@ async with httpx.AsyncClient(follow_redirects=True) as http:
     Path("published-report.md").write_bytes(response.content)
 ```
 
-A successful run is not proof of publication or correct output. Inspect the ready Artifact
-and validate the downloaded file against the task's acceptance criteria. Do not copy the
-ZooWork API key into the download request or log the access URL. Artifacts are separately
-published copies; downloading one does not inspect the current workspace file. Follow the
-language reference for Artifact signatures and `not-supported.md` for attachment boundaries.
+Verify the ready Artifact and validate the bytes against the task's acceptance criteria.
+Fetch signed URLs without the ZooWork API key and keep the URLs out of logs. Artifacts are
+snapshots taken when the Agent delivered the file.
+
+### Read a file attached to a Session
+
+Start with the run output. If the item has `conversation_attachment_id`, pass it to the
+conversation attachment method with the receiving Agent and Session. Session-only files and
+files forwarded from another Agent can have a null `artifact_id`. If
+`conversation_attachment_id` is absent and `artifact_id` is an `art_…` ID, use the Artifact
+library flow above. Skip entries with neither ID.
+
+If starting from the conversation timeline, use an `art_…` ID through the Artifact library.
+Ordinary shared files that were not forwarded normally have this ID. Use the event ID followed
+by `:0` only for an event-derived attachment visible to the receiving Session. The event list
+can include `attachment.created` entries with `deliveryIntent: "session_result"` or `"none"`.
+Those entries are unavailable through the conversation attachment routes.
+
+If your installed SDK exposes these methods, use `readConversationAttachment` or
+`streamConversationAttachment` in TypeScript, `read_conversation_attachment` or
+`stream_conversation_attachment` in Python, and `ReadConversationAttachment` or
+`StreamConversationAttachment` in Go. Each requests the download URL first and reads the content
+route when the API returns `409 attachment_stream_required`. The URL-only methods surface that
+error.
+
+For HTTP callers, issue an authenticated GET to
+`/service/v1/agents/{agent_id}/conversations/{session_id}/attachments/{attachment_id}/download`.
+Anyone holding a valid URL returned by this route can read the file. Fetch it without the API key.
+On `409 attachment_stream_required`, GET `/content` in place of `/download` with the same API
+credentials. That response contains the file bytes.
 
 ## Agent webhook management
 

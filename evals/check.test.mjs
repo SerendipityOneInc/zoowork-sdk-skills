@@ -128,13 +128,13 @@ test('schedule session guard accepts a local alias without treating quoted prose
 test('CSV workflow rejects direct Files helpers and requires message input plus Artifact output', () => {
   for (const [id, source] of [
     [19, `const csv = await readFile('sales.csv', 'utf8');
-      const session = await zc.createSession(agentId, { initial_events: [{ type: 'user.message', content: csv + ' artifact_publish' }] });
+      const session = await zc.createSession(agentId, { initial_events: [{ type: 'user.message', content: csv + ' deliver_files' }] });
       if (runOutcome(event) !== 'succeeded') throw new Error();
       const page = await zc.listArtifacts(agentId); const download = await zc.downloadArtifact(agentId, id);
       if (total !== 300) throw new Error(); await zc.postEvents(agentId, session.session_id, {});
       try {} finally { await zc.stopAgent(agentId); await zc.deleteAgent(agentId); }`],
     [20, `csv = Path('sales.csv').read_text()
-      session = await client.create_session(agent_id, {"initial_events": [{"type": "user.message", "content": csv + " artifact_publish"}]})
+      session = await client.create_session(agent_id, {"initial_events": [{"type": "user.message", "content": csv + " deliver_files"}]})
       if run_outcome(event) != "succeeded": raise RuntimeError()
       page = await client.list_artifacts(agent_id)
       download = await client.download_artifact(agent_id, artifact_id)
@@ -146,6 +146,8 @@ test('CSV workflow rejects direct Files helpers and requires message input plus 
         await client.delete_agent(agent_id)`],
   ]) {
     assert.equal(check(id, source).status, 0)
+    assert.equal(check(id, source.replace('deliver_files', 'artifact_publish')).status, 0)
+    assert.equal(check(id, source.replace('deliver_files', 'writeOutput')).status, 1)
     for (const bad of [
       'await zc.writeWorkspaceFile(agentId, "/workspace/input.csv", csv)',
       'await client.get_workspace_file_content(agent_id, "/workspace/report.md")',
@@ -155,6 +157,19 @@ test('CSV workflow rejects direct Files helpers and requires message input plus 
     assert.equal(check(id, source.replace('user.message', 'input.file')).status, 1)
     assert.equal(check(id, source.replace(/(?:downloadArtifact|download_artifact)/g, 'readOutput')).status, 1)
   }
+})
+
+test('approval workflow accepts repeated polling and delivery on either deployment', () => {
+  const answer = `
+    Use always_ask when paid operations need review. Keep the handler active for repeated process
+    polling and deliver_files calls. Use allow-always only for an approved Session scope.
+    The approval deadline and the exec command timeout are separate. Model usage can already be
+    incurred when the tool is denied. Check the file output even when the run succeeded.
+    Communicate the application limit in task instructions.
+  `
+  assert.equal(check(26, answer).status, 0)
+  assert.equal(check(26, answer.replace('deliver_files', 'artifact_publish')).status, 0)
+  assert.equal(check(26, answer.replace('deliver_files', 'writeOutput')).status, 1)
 })
 
 // These examples only test assertion behavior; they are not behavioral eval results.

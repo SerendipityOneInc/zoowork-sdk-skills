@@ -605,14 +605,27 @@ downloadArtifact(agentId: string, artifactId: string): Promise<{ artifact_id?: s
 deleteArtifact(agentId: string, artifactId: string): Promise<ArtifactRecord>
 ```
 
-Artifacts are published by the agent's own in-loop `artifact_publish` tool during a turn; there is
-**no API to publish one from your code** - these methods manage what the agent produced. Every
-artifact route demands `owner_uid`+`org_id` query selectors that the gateway does not inject; the
-SDK derives both from the agent's own projection and caches them per agent, so the first artifact
-call on an agent costs one extra GET - do not add the selectors yourself. `listArtifacts` returns
-the page verbatim (`{ artifacts, page, has_more }`): unlike `listEvents`, **this list tells you
-when it truncated** - read `has_more`. The access `url` is a revocable bearer capability; treat it
-as a secret and re-mint with `downloadArtifact` rather than storing it long-term.
+The Agent adds files to its Artifact library with `deliver_files` (`artifact_publish` on
+legacy deployments). The SDK derives and caches the required `owner_uid` and `org_id` selectors
+with one extra GET on first use. Read `has_more` to page through `listArtifacts` results.
+Treat the revocable `url` as a bearer credential. Use `downloadArtifact` to mint a fresh URL.
+
+### Conversation attachments
+
+Start with `getRunOutput`. With an SDK version that exposes the attachment methods, pass
+`conversation_attachment_id` to `readConversationAttachment(agentId, sessionId, attachmentId)`
+for bytes or `streamConversationAttachment(agentId, sessionId, attachmentId)` for a
+`ReadableStream`. If `conversation_attachment_id` is absent and `artifact_id` is an `art_…` ID,
+use `downloadArtifact`.
+
+In the timeline, ordinary shared files that were not forwarded normally have an `art_…` ID.
+Use `attachment.created` event ID plus `:0` only for event-derived attachments visible to the
+receiving Session. The event list can include `deliveryIntent: "session_result"` or `"none"`
+entries that these routes cannot read.
+
+Both methods fetch the download URL without the API key and fall back to the authenticated
+content route on `409 attachment_stream_required`. Anyone holding the valid URL can read the
+file. `getConversationAttachmentUrl` surfaces that error when the file requires streaming.
 
 ## Environments
 
