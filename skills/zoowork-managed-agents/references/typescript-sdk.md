@@ -605,14 +605,20 @@ downloadArtifact(agentId: string, artifactId: string): Promise<{ artifact_id?: s
 deleteArtifact(agentId: string, artifactId: string): Promise<ArtifactRecord>
 ```
 
-Artifacts are published by the agent's own in-loop `artifact_publish` tool during a turn; there is
-**no API to publish one from your code** - these methods manage what the agent produced. Every
-artifact route demands `owner_uid`+`org_id` query selectors that the gateway does not inject; the
-SDK derives both from the agent's own projection and caches them per agent, so the first artifact
-call on an agent costs one extra GET - do not add the selectors yourself. `listArtifacts` returns
-the page verbatim (`{ artifacts, page, has_more }`): unlike `listEvents`, **this list tells you
-when it truncated** - read `has_more`. The access `url` is a revocable bearer capability; treat it
-as a secret and re-mint with `downloadArtifact` rather than storing it long-term.
+The Agent adds files to its Artifact library with `deliver_files` (`artifact_publish` on
+legacy deployments). The SDK derives and caches the required `owner_uid` and `org_id` selectors
+with one extra GET on first use. Read `has_more` to page through `listArtifacts` results.
+Treat the revocable `url` as a bearer credential. Use `downloadArtifact` to mint a fresh URL.
+
+### Conversation attachments
+
+With an SDK version that exposes them, use `readConversationAttachment(agentId, sessionId, attachmentId)`
+for bytes or `streamConversationAttachment(agentId, sessionId, attachmentId)` for a
+`ReadableStream`. The attachment ID is the `attachment.created` event ID plus `:0`, or the run
+output's `conversation_attachment_id`. Use it when `artifact_id` is null for a Session-only file
+or a file forwarded from another Agent. Both methods fetch an available signed URL without the API
+key and fall back to the authenticated content route on `409 attachment_stream_required`.
+`getConversationAttachmentUrl` surfaces that error when the file requires streaming.
 
 ## Environments
 

@@ -184,9 +184,10 @@ New Agents receive global Skills by default. For existing catalog Skills, choose
 `skill_id` at create time. Inspect `listAgentSkills(agentId)` after binding either kind of Skill.
 Put standing persona instructions in `persona.docs`; this does not package scripts or resources
 from a local Skill folder. Read local text task data in your application and include it in a
-Session `user.message`. Ask the Agent to publish outputs with `artifact_publish` and retrieve
-those through the Artifact API. Skill ZIP publishing is not task input; to give the Agent a
-local file for a task, follow the upload flow in `developer-api.md`.
+Session `user.message`. Ask the Agent to deliver outputs with `deliver_files`
+(`artifact_publish` for the Artifact library on legacy deployments). Read the Session attachment
+or download a file with a library ID through the Artifact API. For local file inputs and output
+retrieval, follow `developer-api.md`.
 
 ## Step 5. Verify the declared configuration
 
