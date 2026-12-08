@@ -615,8 +615,8 @@ Treat the revocable `url` as a bearer credential. Use `downloadArtifact` to mint
 Start with `getRunOutput`. With an SDK version that exposes the attachment methods, pass
 `conversation_attachment_id` to `readConversationAttachment(agentId, sessionId, attachmentId)`
 for bytes or `streamConversationAttachment(agentId, sessionId, attachmentId)` for a
-`ReadableStream`. If the conversation ID is absent and `artifact_id` is an `art_…` ID, use
-`downloadArtifact`.
+`ReadableStream`. If `conversation_attachment_id` is absent and `artifact_id` is an `art_…` ID,
+use `downloadArtifact`.
 
 In the timeline, ordinary shared files that were not forwarded normally have an `art_…` ID.
 Use `attachment.created` event ID plus `:0` only for event-derived attachments visible to the
