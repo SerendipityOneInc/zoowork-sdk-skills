@@ -185,9 +185,9 @@ New Agents receive global Skills by default. For existing catalog Skills, choose
 Put standing persona instructions in `persona.docs`; this does not package scripts or resources
 from a local Skill folder. Read local text task data in your application and include it in a
 Session `user.message`. Ask the Agent to deliver outputs with `deliver_files`
-(`artifact_publish` for the Artifact library on legacy deployments). Read the Session attachment
-or download a file with a library ID through the Artifact API. For local file inputs and output
-retrieval, follow `developer-api.md`.
+(`artifact_publish` for the Artifact library on legacy deployments). Use the run output's
+`conversation_attachment_id` to read a Session attachment. Use the Artifact API when the only
+reference is an `art_…` ID. For local file inputs and output retrieval, follow `developer-api.md`.
 
 ## Step 5. Verify the declared configuration
 

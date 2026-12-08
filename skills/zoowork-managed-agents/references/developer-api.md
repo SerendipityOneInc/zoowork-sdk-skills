@@ -219,9 +219,17 @@ snapshots taken when the Agent delivered the file.
 
 ### Read a file attached to a Session
 
-Use the `attachment.created` event ID plus `:0`, or the run output item's
-`conversation_attachment_id`. For Session-only files and files forwarded from another Agent,
-`artifact_id` is null. Use the conversation attachment ID for those files.
+Start with the run output. If the item has `conversation_attachment_id`, pass it to the
+conversation attachment method with the receiving Agent and Session. Session-only files and
+files forwarded from another Agent can have a null `artifact_id`. If
+`conversation_attachment_id` is absent and `artifact_id` is an `art_…` ID, use the Artifact
+library flow above. Skip entries with neither ID.
+
+If starting from the conversation timeline, use an `art_…` ID through the Artifact library.
+Ordinary shared files that were not forwarded normally have this ID. Use the event ID followed
+by `:0` only for an event-derived attachment visible to the receiving Session. The event list
+can include `attachment.created` entries with `deliveryIntent: "session_result"` or `"none"`.
+Those entries are unavailable through the conversation attachment routes.
 
 If your installed SDK exposes these methods, use `readConversationAttachment` or
 `streamConversationAttachment` in TypeScript, `read_conversation_attachment` or
@@ -232,8 +240,9 @@ error.
 
 For HTTP callers, issue an authenticated GET to
 `/service/v1/agents/{agent_id}/conversations/{session_id}/attachments/{attachment_id}/download`.
+Anyone holding a valid URL returned by this route can read the file. Fetch it without the API key.
 On `409 attachment_stream_required`, GET `/content` in place of `/download` with the same API
-credentials. The response contains the file bytes.
+credentials. That response contains the file bytes.
 
 ## Agent webhook management
 

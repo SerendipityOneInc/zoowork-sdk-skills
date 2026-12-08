@@ -612,13 +612,20 @@ Treat the revocable `url` as a bearer credential. Use `downloadArtifact` to mint
 
 ### Conversation attachments
 
-With an SDK version that exposes them, use `readConversationAttachment(agentId, sessionId, attachmentId)`
+Start with `getRunOutput`. With an SDK version that exposes the attachment methods, pass
+`conversation_attachment_id` to `readConversationAttachment(agentId, sessionId, attachmentId)`
 for bytes or `streamConversationAttachment(agentId, sessionId, attachmentId)` for a
-`ReadableStream`. The attachment ID is the `attachment.created` event ID plus `:0`, or the run
-output's `conversation_attachment_id`. Use it when `artifact_id` is null for a Session-only file
-or a file forwarded from another Agent. Both methods fetch an available signed URL without the API
-key and fall back to the authenticated content route on `409 attachment_stream_required`.
-`getConversationAttachmentUrl` surfaces that error when the file requires streaming.
+`ReadableStream`. If the conversation ID is absent and `artifact_id` is an `art_…` ID, use
+`downloadArtifact`.
+
+In the timeline, ordinary shared files that were not forwarded normally have an `art_…` ID.
+Use `attachment.created` event ID plus `:0` only for event-derived attachments visible to the
+receiving Session. The event list can include `deliveryIntent: "session_result"` or `"none"`
+entries that these routes cannot read.
+
+Both methods fetch the download URL without the API key and fall back to the authenticated
+content route on `409 attachment_stream_required`. Anyone holding the valid URL can read the
+file. `getConversationAttachmentUrl` surfaces that error when the file requires streaming.
 
 ## Environments
 
