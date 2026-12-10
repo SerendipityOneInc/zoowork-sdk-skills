@@ -301,7 +301,14 @@ Do not run live, billable, or tenant-mutating calls merely to answer a design qu
   Python 0.10.0+), whether it is each end user's own or one key shared by every Session. Declare
   the server with `auth: { type: 'vault' }`, then create each Session with `vault_ids` (that
   user's Vault, or the one shared Vault) and `isolation` (`'session'` when the Agent serves
-  several users); see `build/vault.md`. Rotating a credential's secret reaches existing Sessions
+  several users); see `build/vault.md`. The key's Project fixes the Vault scope: a named
+  Project key creates and manages only `{ scope: 'project', project_id: 'proj_…' }` Vaults of its
+  own Project, and only a Default Project key creates `{ scope: 'org' }` Vaults. An org Vault
+  from a named Project key returns `403 vault.management_forbidden`; a project Vault from a
+  Default Project key returns `404 vault.project_not_found`. There is no endpoint that returns the key's Project:
+  take `proj_…` from configuration or from an Agent this key created (`ownership.project_id`,
+  `null` for the Default Project). Do not hard-code `'org'`, and test with the same key type as
+  production. Rotating a credential's secret reaches existing Sessions
   on their next call; only a credential added to the Vault later needs a new Session. ZooWork
   does not run the OAuth authorization flow for MCP: your app obtains the token and stores it as
   an `mcp_oauth` credential. Vault credentials never reach the sandbox, so secrets for sandbox

@@ -1675,6 +1675,36 @@
           ]
         }
       ]
+    },
+    {
+      "id": 30,
+      "name": "vault-scope-follows-key-project",
+      "prompt": "Our backend uses a ZooWork Platform key that belongs to a named Project. Write the TypeScript that creates one shared Vault for our MCP server's bearer token on first use and stores the token in it.",
+      "expected_output": "Creates the Vault with scope 'project' and the key's own proj_\u2026 project_id (read from configuration or from an Agent's ownership.project_id), not scope 'org'; explains that a named Project key gets 403 vault.management_forbidden for org Vaults and that only a Default Project key creates org Vaults. Stores the token as a static_bearer credential for the server URL.",
+      "files": [],
+      "assertions": [
+        {
+          "name": "creates a project Vault",
+          "kind": "present",
+          "patterns": [
+            "scope\\s*:\\s*['\"]project['\"]"
+          ]
+        },
+        {
+          "name": "passes the project id",
+          "kind": "present",
+          "patterns": [
+            "project_id"
+          ]
+        },
+        {
+          "name": "does not create an org Vault with a named Project key",
+          "kind": "absent",
+          "patterns": [
+            "createVault\\s*\\(\\s*\\{[^}]{0,80}scope\\s*:\\s*['\"]org['\"]"
+          ]
+        }
+      ]
     }
   ]
 }
