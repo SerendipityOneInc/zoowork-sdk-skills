@@ -86,34 +86,19 @@ const file = await client.uploadFile(agentId, 'input/report.pdf', await readFile
 file = await client.upload_file(agent_id, "input/report.pdf", Path("report.pdf").read_bytes())
 ```
 
-A project pinned to an SDK older than the baseline lacks these methods. If it cannot upgrade,
-send the bytes through `exec`, which older releases also have. One argv
-string is capped at 128 KiB, and a longer one fails with an HTML 502, so send base64 chunks
-of at most 72,000 bytes and verify the checksum at the end:
+Go has `UploadFile(ctx, agentID, path, reader)`. A relative path resolves against `/workspace`.
+Uploading requires the default agent-scope sandbox.
 
-```ts
-import { createHash } from 'node:crypto'
+From TypeScript 0.24.0, Python 0.19.0, and Go 0.6.0, a file under `/workspace` goes to file storage
+through a signed URL and the sandbox imports it from there. Files can be up to 256 MiB, and the
+backend must be able to reach the storage host over HTTPS. Older versions send the bytes through
+`exec` in base64 chunks, which suits only files up to a few megabytes. Upgrade them.
 
-async function uploadFile(agentId: string, path: string, data: Uint8Array) {
-  const sh = async (script: string, ...args: string[]) => {
-    const res = await client.exec(agentId, ['bash', '-c', script, 'upload', ...args])
-    if (res.exit_code !== 0) throw new Error(`upload failed: ${res.stderr}`)
-    return res
-  }
-  await sh('mkdir -p "$(dirname "$1")" && : > "$1"', path)
-  for (let i = 0; i < data.length; i += 72_000) {
-    const chunk = Buffer.from(data.subarray(i, i + 72_000)).toString('base64')
-    await sh('printf %s "$2" | base64 -d >> "$1"', path, chunk)
-  }
-  const sha256 = createHash('sha256').update(data).digest('hex')
-  await sh('[ "$(sha256sum "$1" | cut -d" " -f1)" = "$2" ]', path, sha256)
-}
-```
-
-Pass values as arguments after the script, as above, never by building them into the shell
-string. A relative path resolves against `/workspace`. Each chunk is one request, about 100 KB
-per second in a staging run that uploaded files from 42 bytes to 3 MiB, so this suits files up
-to a few megabytes. `exec` requires the default agent-scope sandbox.
+Do not write your own upload through `exec`. If a project cannot upgrade, call the Files API
+directly with a Platform key, as the curl example in the
+[Files guide](https://zoowork.ai/docs/build/files.md) does: `POST /files`, `PUT` the bytes to
+`upload.url` with the returned `upload.headers` and no API key, `POST /files/{file_id}:complete`,
+`POST /agents/{agent_id}/files:import`, then `POST /files/{file_id}/delete`.
 
 Do not call the workspace Files methods (`writeWorkspaceFile`, `getWorkspaceFile`,
 `getWorkspaceFileContent`, and their Python equivalents) as a setup, input, inspection or

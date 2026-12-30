@@ -437,9 +437,9 @@ interface ExecResult { exit_code: number; stdout: string; stderr: string }   // 
 interface WakeResult { mode: 'now' | 'next-heartbeat' | string; queued: boolean; triggered: boolean }
 ```
 
-`uploadFile(agentId, path, content)` copies bytes or a string into `/workspace` through `exec`
-and resolves to `{ path, size, sha256 }`. A project pinned below the baseline lacks it; follow
-the `exec` upload in `developer-api.md` there.
+`uploadFile(agentId, path, content)` copies bytes or a string into `/workspace` and resolves to
+`{ path, size, sha256 }`. From 0.24.0 it takes files up to 256 MiB; older versions send them
+through `exec` and suit a few megabytes. See `developer-api.md` for a project that cannot upgrade.
 
 `exec(id, ['ls /workspace'])` looks for a binary literally named `ls /workspace`; for shell
 semantics pass `['bash', '-lc', 'ls /workspace']`. **A non-zero exit is still HTTP 200** - the
